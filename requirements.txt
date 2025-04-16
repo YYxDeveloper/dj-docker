@@ -1,0 +1,8 @@
+django
+mysqlclient
+django-livereload-server
+django-extensions
+black
+django-tailwind
+django-browser-reload
+django-compressor

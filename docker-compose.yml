@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_container
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: qwe123qwe123
+      MYSQL_DATABASE: vigordb
+      MYSQL_USER: host1
+      MYSQL_PASSWORD: qwe123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 5
+      start_period: 20s
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin_container
+    restart: always
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+    ports:
+      - "8080:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  django:
+    build:
+      context: ./django
+      secrets:
+        - ssh_key  # SSH 金鑰
+    container_name: django_container
+    restart: always
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB: vigordb
+      MYSQL_USER: host1
+      MYSQL_PASSWORD: qwe123
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./vigor:/vigor  # 直接掛載當前目錄，方便開發時同步程式碼
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - app-network
+    # command: >
+    #   sh -c "python manage.py migrate &&
+    #          python manage.py runserver 0.0.0.0:8000"
+  nginx:
+    image: nginx:1.27.4-bookworm
+    container_name: nginx_container
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro  # 請確保這個路徑存在
+    depends_on:
+      django:
+        condition: service_started
+    networks:
+      - app-network
+  # php:
+  #   build:
+  #     context: ./php
+  #   platform: linux/amd64
+  #   container_name: php_server
+  #   expose:
+  #     - 80 #
+  #   volumes:
+  #     - ./php/www:/var/www/html
+  #   networks:
+  #     - app-network
+
+secrets:
+  ssh_key:
+    file: ~/.ssh/id_rsa
+
+volumes:
+  mysql_data:
+
+networks:
+  app-network:
+    driver: bridge

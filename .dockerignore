@@ -1,0 +1,32 @@
+# Ignore Python bytecode files
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore Django migration files (optional based on project requirements)
+*/migrations/*
+
+# Ignore virtual environments (if you're using one)
+venv
+env
+
+# Ignore build artifacts
+*.egg-info
+*.dist-info
+*.eggs
+
+# Ignore the database file if using SQLite
+db.sqlite3
+
+# Ignore test files and directories
+tests/
+
+# Ignore Docker-related files
+.dockerignore
+Dockerfile
+
+# Ignore local development config (you might want to use local settings or secrets)
+local_settings.py
+
+.git
