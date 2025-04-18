@@ -53,7 +53,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./vigor:/vigor  # 直接掛載當前目錄，方便開發時同步程式碼
+      - ./django:/var/www/html/vigor-django  # 修正掛載路徑
     depends_on:
       mysql:
         condition: service_healthy
@@ -75,17 +75,17 @@ services:
         condition: service_started
     networks:
       - app-network
-  # php:
-  #   build:
-  #     context: ./php
-  #   platform: linux/amd64
-  #   container_name: php_server
-  #   expose:
-  #     - 80 #
-  #   volumes:
-  #     - ./php/www:/var/www/html
-  #   networks:
-  #     - app-network
+  php:
+    build:
+      context: ./php
+    platform: linux/amd64
+    container_name: php_server
+    expose:
+      - 80 #
+    volumes:
+      - ./php/www:/var/www/html
+    networks:
+      - app-network
 
 secrets:
   ssh_key:
