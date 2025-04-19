@@ -75,17 +75,17 @@ services:
         condition: service_started
     networks:
       - app-network
-  # php:
-  #   build:
-  #     context: ./php
-  #   platform: linux/amd64
-  #   container_name: php_server
-  #   expose:
-  #     - 80 #
-  #   volumes:
-  #     - ./php/www:/var/www/html
-  #   networks:
-  #     - app-network
+  php:
+    build:
+      context: ./php
+    platform: linux/amd64
+    container_name: php_server
+    expose:
+      - 80 #
+    volumes:
+      - ./php/www:/var/www/html
+    networks:
+      - app-network
 
 secrets:
   ssh_key:
